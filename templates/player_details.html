@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}{{ player.full_name }} - NBA Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Player Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('players') }}">Joueurs</a></li>
+                    <li class="breadcrumb-item active">{{ player.full_name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Player Info -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <div class="team-logo me-3">
+                            {{ player.first_name[:1] }}{{ player.last_name[:1] }}
+                        </div>
+                        <div>
+                            <h2 class="mb-0">{{ player.full_name }}</h2>
+                            <p class="mb-0 text-light">{{ player.position }} - {{ player.get_role() }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-info-circle me-2"></i>Informations personnelles</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>Nom complet:</strong> {{ player.full_name }}</li>
+                                <li><strong>Position:</strong> {{ player.position }}</li>
+                                <li><strong>Taille:</strong> {{ player.height_display }} ({{ "%.1f"|format(player.height_in_cm) }} cm)</li>
+                                <li><strong>Poids:</strong> {{ player.weight_pounds }} lbs ({{ "%.1f"|format(player.weight_in_kg) }} kg)</li>
+                                <li><strong>Âge:</strong> {{ player.age or 'N/A' }} ans</li>
+                                {% if player.birth_date %}
+                                <li><strong>Date de naissance:</strong> {{ player.birth_date }}</li>
+                                {% endif %}
+                                {% if player.college %}
+                                <li><strong>Université:</strong> {{ player.college }}</li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-chart-line me-2"></i>Statistiques principales</h5>
+                            {% if stats %}
+                                {% set latest_stats = stats[0] %}
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <div class="stat-badge">
+                                            <div class="fw-bold">{{ latest_stats.points_per_game }}</div>
+                                            <small>PPG</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-badge">
+                                            <div class="fw-bold">{{ latest_stats.assists_per_game }}</div>
+                                            <small>APG</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-badge">
+                                            <div class="fw-bold">{{ latest_stats.rebounds_per_game }}</div>
+                                            <small>RPG</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row text-center mt-2">
+                                    <div class="col-4">
+                                        <div class="stat-badge">
+                                            <div class="fw-bold">{{ latest_stats.games_played }}</div>
+                                            <small>Matchs</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-badge">
+                                            <div class="fw-bold">{{ "%.1f"|format(latest_stats.minutes_per_game) }}</div>
+                                            <small>MPG</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="stat-badge">
+                                            <div class="fw-bold">{{ "%.1f"|format(latest_stats.efficiency_rating) }}</div>
+                                            <small>EFF</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <p class="text-muted">Aucune statistique disponible</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>
+                        Accomplissements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if stats %}
+                        {% set latest_stats = stats[0] %}
+                        <ul class="list-unstyled">
+                            {% if latest_stats.is_all_star_candidate %}
+                            <li><i class="fas fa-star text-warning me-2"></i>Candidat All-Star</li>
+                            {% endif %}
+                            {% if latest_stats.is_three_point_shooter %}
+                            <li><i class="fas fa-basketball-ball text-success me-2"></i>Tireur à 3 points</li>
+                            {% endif %}
+                            {% if latest_stats.is_defensive_player %}
+                            <li><i class="fas fa-shield-alt text-info me-2"></i>Joueur défensif</li>
+                            {% endif %}
+                            {% if latest_stats.points_per_game >= 25 %}
+                            <li><i class="fas fa-fire text-danger me-2"></i>Scorer principal</li>
+                            {% endif %}
+                            {% if latest_stats.assists_per_game >= 8 %}
+                            <li><i class="fas fa-handshake text-primary me-2"></i>Meneur de jeu</li>
+                            {% endif %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">Aucun accomplissement disponible</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics -->
+    {% if stats %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Statistiques détaillées
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for stat in stats %}
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary">Saison {{ stat.season }}</h6>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <h6>Points</h6>
+                                    <div class="display-6 text-primary">{{ stat.points_per_game }}</div>
+                                    <small class="text-muted">par match</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <h6>Passes</h6>
+                                    <div class="display-6 text-success">{{ stat.assists_per_game }}</div>
+                                    <small class="text-muted">par match</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <h6>Rebonds</h6>
+                                    <div class="display-6 text-warning">{{ stat.rebounds_per_game }}</div>
+                                    <small class="text-muted">par match</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body text-center">
+                                    <h6>Minutes</h6>
+                                    <div class="display-6 text-info">{{ "%.1f"|format(stat.minutes_per_game) }}</div>
+                                    <small class="text-muted">par match</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Pourcentages de tir</h6>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="stat-badge">
+                                        <div class="fw-bold">{{ "%.1f"|format(stat.field_goal_percentage * 100) }}%</div>
+                                        <small>FG%</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-badge">
+                                        <div class="fw-bold">{{ "%.1f"|format(stat.three_point_percentage * 100) }}%</div>
+                                        <small>3P%</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-badge">
+                                        <div class="fw-bold">{{ "%.1f"|format(stat.free_throw_percentage * 100) }}%</div>
+                                        <small>FT%</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Défense</h6>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="stat-badge">
+                                        <div class="fw-bold">{{ stat.steals_per_game }}</div>
+                                        <small>Interceptions</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="stat-badge">
+                                        <div class="fw-bold">{{ stat.blocks_per_game }}</div>
+                                        <small>Contres</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

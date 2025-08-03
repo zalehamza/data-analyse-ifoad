@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Matchs NBA - NBA Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center">
+                <i class="fas fa-trophy me-3"></i>
+                Résultats des Matchs
+            </h1>
+            <p class="text-center text-muted">
+                Suivez les derniers résultats et performances des équipes NBA
+            </p>
+        </div>
+    </div>
+
+    <!-- Games List -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar me-2"></i>
+                        Matchs Récents
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if games %}
+                        {% for game in games %}
+                        <div class="card mb-3 game-card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-2 text-center">
+                                        <div class="text-muted">
+                                            <small>{{ game.date }}</small>
+                                        </div>
+                                        <div class="badge bg-secondary">{{ game.season }}</div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="d-flex align-items-center justify-content-end">
+                                            <div class="team-logo me-2">
+                                                {{ game.home_team_name[:2].upper() if game.home_team_name else 'HM' }}
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">{{ game.home_team_name or 'Équipe domicile' }}</h6>
+                                                <small class="text-muted">Domicile</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 text-center">
+                                        <div class="display-6 fw-bold text-primary">{{ game.home_team_score }}</div>
+                                    </div>
+                                    <div class="col-md-2 text-center">
+                                        <div class="text-muted">VS</div>
+                                        <div class="display-6 fw-bold text-success">{{ game.visitor_team_score }}</div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="d-flex align-items-center justify-content-start">
+                                            <div>
+                                                <h6 class="mb-0">{{ game.visitor_team_name or 'Équipe visiteur' }}</h6>
+                                                <small class="text-muted">Visiteur</small>
+                                            </div>
+                                            <div class="team-logo ms-2">
+                                                {{ game.visitor_team_name[:2].upper() if game.visitor_team_name else 'VS' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Game Details -->
+                                <div class="row mt-3">
+                                    <div class="col-12">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                {% if game.winner %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-trophy me-1"></i>
+                                                    {{ game.winner }} gagnant
+                                                </span>
+                                                {% endif %}
+                                                {% if game.is_close_game %}
+                                                <span class="badge bg-warning ms-2">
+                                                    <i class="fas fa-fire me-1"></i>
+                                                    Match serré
+                                                </span>
+                                                {% endif %}
+                                                {% if game.is_high_scoring %}
+                                                <span class="badge bg-info ms-2">
+                                                    <i class="fas fa-basketball-ball me-1"></i>
+                                                    Haut score
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-end">
+                                                <small class="text-muted">
+                                                    Total: {{ game.total_points }} points | 
+                                                    Différence: {{ game.point_difference }} points
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                            <h5>Aucun match disponible</h5>
+                            <p class="text-muted">Aucun résultat de match n'est actuellement disponible</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Summary -->
+    {% if games %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Statistiques des Matchs
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <i class="fas fa-gamepad fa-2x text-primary mb-2"></i>
+                                    <h5 class="card-title">{{ games|length }}</h5>
+                                    <p class="card-text">Matchs affichés</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <i class="fas fa-fire fa-2x text-warning mb-2"></i>
+                                    <h5 class="card-title">
+                                        {{ games|selectattr('is_close_game')|list|length }}
+                                    </h5>
+                                    <p class="card-text">Matchs serrés</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <i class="fas fa-basketball-ball fa-2x text-info mb-2"></i>
+                                    <h5 class="card-title">
+                                        {{ games|selectattr('is_high_scoring')|list|length }}
+                                    </h5>
+                                    <p class="card-text">Hauts scores</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stats-card">
+                                <div class="card-body">
+                                    <i class="fas fa-calculator fa-2x text-success mb-2"></i>
+                                    <h5 class="card-title">
+                                        {{ "%.1f"|format(games|map(attribute='total_points')|sum / games|length) }}
+                                    </h5>
+                                    <p class="card-text">Moyenne points</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

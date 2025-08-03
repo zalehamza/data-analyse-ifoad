@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - NBA Data Analysis{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-4">
+            <i class="fas fa-basketball-ball me-3"></i>
+            NBA Data Analysis
+        </h1>
+        <p class="lead mb-4">
+            Application d'analyse de données NBA pour les managers d'équipes
+        </p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                                <h5 class="card-title">Équipes</h5>
+                                <p class="card-text">30 équipes NBA</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-user fa-2x text-success mb-2"></i>
+                                <h5 class="card-title">Joueurs</h5>
+                                <p class="card-text">+400 joueurs actifs</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-trophy fa-2x text-warning mb-2"></i>
+                                <h5 class="card-title">Matchs</h5>
+                                <p class="card-text">+1200 matchs/saison</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <i class="fas fa-chart-line fa-2x text-info mb-2"></i>
+                                <h5 class="card-title">Statistiques</h5>
+                                <p class="card-text">Analyses détaillées</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="container mt-5">
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-rocket me-2"></i>
+                Actions Rapides
+            </h2>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center player-card h-100">
+                <div class="card-body">
+                    <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Voir les Équipes</h5>
+                    <p class="card-text">Consultez la liste complète des équipes NBA avec leurs joueurs</p>
+                    <a href="{{ url_for('teams') }}" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-1"></i>Voir les équipes
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center player-card h-100">
+                <div class="card-body">
+                    <i class="fas fa-user fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Consulter les Joueurs</h5>
+                    <p class="card-text">Découvrez tous les joueurs et leurs statistiques détaillées</p>
+                    <a href="{{ url_for('players') }}" class="btn btn-success">
+                        <i class="fas fa-arrow-right me-1"></i>Voir les joueurs
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center player-card h-100">
+                <div class="card-body">
+                    <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Résultats des Matchs</h5>
+                    <p class="card-text">Suivez les derniers résultats et performances des équipes</p>
+                    <a href="{{ url_for('games') }}" class="btn btn-warning">
+                        <i class="fas fa-arrow-right me-1"></i>Voir les matchs
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center player-card h-100">
+                <div class="card-body">
+                    <i class="fas fa-plus fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Ajouter un Joueur</h5>
+                    <p class="card-text">Enregistrez un nouveau joueur dans votre équipe</p>
+                    <a href="{{ url_for('add_player') }}" class="btn btn-info">
+                        <i class="fas fa-arrow-right me-1"></i>Ajouter joueur
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-star me-2"></i>
+                Fonctionnalités Principales
+            </h2>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Analyse des Statistiques
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i>Points par match (PPG)</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Passes décisives par match (APG)</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Rebonds par match (RPG)</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Pourcentages de tir</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Indice d'efficacité</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>
+                        Gestion des Équipes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i>Liste complète des 30 équipes NBA</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Effectifs par équipe</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Statistiques d'équipe</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Bilans de saison</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Ajout de nouveaux joueurs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Information -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-database me-2"></i>
+                        Données NBA
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-info-circle me-2"></i>Source des Données</h6>
+                            <p>Cette application utilise l'API NBA officielle via RapidAPI pour récupérer les données les plus récentes et précises.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-sync me-2"></i>Mise à Jour</h6>
+                            <p>Les données sont mises à jour en temps réel pour garantir l'exactitude des informations affichées.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Équipes NBA - NBA Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center">
+                <i class="fas fa-users me-3"></i>
+                Équipes NBA
+            </h1>
+            <p class="text-center text-muted">
+                Consultez les 30 équipes de la National Basketball Association
+            </p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" class="form-control" id="teamSearch" placeholder="Rechercher une équipe...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="conferenceFilter">
+                <option value="">Toutes les conférences</option>
+                <option value="East">Conférence Est</option>
+                <option value="West">Conférence Ouest</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="divisionFilter">
+                <option value="">Toutes les divisions</option>
+                <option value="Atlantic">Atlantic</option>
+                <option value="Central">Central</option>
+                <option value="Southeast">Southeast</option>
+                <option value="Northwest">Northwest</option>
+                <option value="Pacific">Pacific</option>
+                <option value="Southwest">Southwest</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Teams Grid -->
+    <div class="row" id="teamsGrid">
+        {% for team in teams %}
+        <div class="col-md-6 col-lg-4 mb-4 team-card" 
+             data-name="{{ team.full_name.lower() }}" 
+             data-conference="{{ team.conference }}" 
+             data-division="{{ team.division }}">
+            <div class="card h-100 player-card">
+                <div class="card-header d-flex align-items-center">
+                    <div class="team-logo me-3">
+                        {{ team.name[:2].upper() }}
+                    </div>
+                    <div>
+                        <h5 class="mb-0">{{ team.full_name }}</h5>
+                        <small class="text-light">{{ team.conference }} - {{ team.division }}</small>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <div class="stat-badge">
+                                <div class="fw-bold">{{ team.player_count }}</div>
+                                <small>Joueurs</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-badge">
+                                <div class="fw-bold">{{ team.wins }}</div>
+                                <small>Victoires</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-badge">
+                                <div class="fw-bold">{{ team.losses }}</div>
+                                <small>Défaites</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mb-3">
+                        <span class="badge bg-secondary">{{ team.record }}</span>
+                        {% if team.win_percentage > 0 %}
+                        <span class="badge bg-success ms-2">{{ team.win_percentage }}%</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid">
+                        <a href="{{ url_for('team_details', team_id=team.id) }}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>Voir les détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- No Results Message -->
+    <div class="row" id="noResults" style="display: none;">
+        <div class="col-12 text-center">
+            <div class="card">
+                <div class="card-body">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5>Aucune équipe trouvée</h5>
+                    <p class="text-muted">Essayez de modifier vos critères de recherche</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const teamSearch = document.getElementById('teamSearch');
+    const conferenceFilter = document.getElementById('conferenceFilter');
+    const divisionFilter = document.getElementById('divisionFilter');
+    const teamsGrid = document.getElementById('teamsGrid');
+    const noResults = document.getElementById('noResults');
+    const teamCards = document.querySelectorAll('.team-card');
+
+    function filterTeams() {
+        const searchTerm = teamSearch.value.toLowerCase();
+        const conferenceValue = conferenceFilter.value;
+        const divisionValue = divisionFilter.value;
+
+        let visibleCount = 0;
+
+        teamCards.forEach(card => {
+            const name = card.dataset.name;
+            const conference = card.dataset.conference;
+            const division = card.dataset.division;
+
+            const matchesSearch = name.includes(searchTerm);
+            const matchesConference = !conferenceValue || conference === conferenceValue;
+            const matchesDivision = !divisionValue || division === divisionValue;
+
+            if (matchesSearch && matchesConference && matchesDivision) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Show/hide no results message
+        if (visibleCount === 0) {
+            teamsGrid.style.display = 'none';
+            noResults.style.display = 'block';
+        } else {
+            teamsGrid.style.display = 'block';
+            noResults.style.display = 'none';
+        }
+    }
+
+    // Event listeners
+    teamSearch.addEventListener('input', filterTeams);
+    conferenceFilter.addEventListener('change', filterTeams);
+    divisionFilter.addEventListener('change', filterTeams);
+});
+</script>
+{% endblock %} 

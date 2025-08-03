@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Joueurs NBA - NBA Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center">
+                <i class="fas fa-user me-3"></i>
+                Joueurs NBA
+            </h1>
+            <p class="text-center text-muted">
+                Consultez tous les joueurs et leurs statistiques détaillées
+            </p>
+        </div>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text">
+                    <i class="fas fa-search"></i>
+                </span>
+                <input type="text" class="form-control" id="playerSearch" placeholder="Rechercher un joueur...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="positionFilter">
+                <option value="">Toutes les positions</option>
+                <option value="G">G (Guard)</option>
+                <option value="F">F (Forward)</option>
+                <option value="C">C (Center)</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="teamFilter">
+                <option value="">Toutes les équipes</option>
+                <option value="1">Atlanta Hawks</option>
+                <option value="2">Boston Celtics</option>
+                <option value="3">Brooklyn Nets</option>
+                <option value="4">Charlotte Hornets</option>
+                <option value="5">Chicago Bulls</option>
+                <option value="6">Cleveland Cavaliers</option>
+                <option value="7">Dallas Mavericks</option>
+                <option value="8">Denver Nuggets</option>
+                <option value="9">Detroit Pistons</option>
+                <option value="10">Golden State Warriors</option>
+                <option value="11">Houston Rockets</option>
+                <option value="12">Indiana Pacers</option>
+                <option value="13">LA Clippers</option>
+                <option value="14">LA Lakers</option>
+                <option value="15">Memphis Grizzlies</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Players Grid -->
+    <div class="row" id="playersGrid">
+        {% for player in players %}
+        <div class="col-md-6 col-lg-4 mb-4 player-card" 
+             data-name="{{ player.full_name.lower() }}" 
+             data-position="{{ player.position }}" 
+             data-team="{{ player.team_id }}">
+            <div class="card h-100 player-card">
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <div class="team-logo me-3">
+                            {{ player.first_name[:1] }}{{ player.last_name[:1] }}
+                        </div>
+                        <div>
+                            <h5 class="mb-0">{{ player.full_name }}</h5>
+                            <small class="text-light">{{ player.position }}</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <div class="stat-badge">
+                                <div class="fw-bold">{{ player.height_display }}</div>
+                                <small>Taille</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-badge">
+                                <div class="fw-bold">{{ player.weight_pounds }}</div>
+                                <small>lbs</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-badge">
+                                <div class="fw-bold">{{ player.age or 'N/A' }}</div>
+                                <small>Âge</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% if player.college %}
+                    <div class="text-center mb-3">
+                        <span class="badge bg-secondary">{{ player.college }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-grid">
+                        <a href="{{ url_for('player_details', player_id=player.id) }}" class="btn btn-outline-primary">
+                            <i class="fas fa-chart-line me-1"></i>Voir les statistiques
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- No Results Message -->
+    <div class="row" id="noResults" style="display: none;">
+        <div class="col-12 text-center">
+            <div class="card">
+                <div class="card-body">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h5>Aucun joueur trouvé</h5>
+                    <p class="text-muted">Essayez de modifier vos critères de recherche</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const playerSearch = document.getElementById('playerSearch');
+    const positionFilter = document.getElementById('positionFilter');
+    const teamFilter = document.getElementById('teamFilter');
+    const playersGrid = document.getElementById('playersGrid');
+    const noResults = document.getElementById('noResults');
+    const playerCards = document.querySelectorAll('.player-card');
+
+    function filterPlayers() {
+        const searchTerm = playerSearch.value.toLowerCase();
+        const positionValue = positionFilter.value;
+        const teamValue = teamFilter.value;
+
+        let visibleCount = 0;
+
+        playerCards.forEach(card => {
+            const name = card.dataset.name;
+            const position = card.dataset.position;
+            const team = card.dataset.team;
+
+            const matchesSearch = name.includes(searchTerm);
+            const matchesPosition = !positionValue || position === positionValue;
+            const matchesTeam = !teamValue || team === teamValue;
+
+            if (matchesSearch && matchesPosition && matchesTeam) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Show/hide no results message
+        if (visibleCount === 0) {
+            playersGrid.style.display = 'none';
+            noResults.style.display = 'block';
+        } else {
+            playersGrid.style.display = 'block';
+            noResults.style.display = 'none';
+        }
+    }
+
+    // Event listeners
+    playerSearch.addEventListener('input', filterPlayers);
+    positionFilter.addEventListener('change', filterPlayers);
+    teamFilter.addEventListener('change', filterPlayers);
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Ajouter un Joueur - NBA Data Analysis{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-center">
+                <i class="fas fa-plus me-3"></i>
+                Ajouter un Nouveau Joueur
+            </h1>
+            <p class="text-center text-muted">
+                Enregistrez un nouveau joueur dans votre équipe NBA
+            </p>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Informations du Joueur
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="addPlayerForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">
+                                    <i class="fas fa-user me-1"></i>Nom complet *
+                                </label>
+                                <input type="text" class="form-control" id="name" name="name" required
+                                       placeholder="Prénom Nom">
+                                <div class="form-text">Ex: LeBron James</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="position" class="form-label">
+                                    <i class="fas fa-basketball-ball me-1"></i>Position *
+                                </label>
+                                <select class="form-select" id="position" name="position" required>
+                                    <option value="">Sélectionner une position</option>
+                                    <option value="G">G (Guard - Meneur)</option>
+                                    <option value="F">F (Forward - Ailier)</option>
+                                    <option value="C">C (Center - Pivot)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="team_id" class="form-label">
+                                    <i class="fas fa-users me-1"></i>Équipe *
+                                </label>
+                                <select class="form-select" id="team_id" name="team_id" required>
+                                    <option value="">Sélectionner une équipe</option>
+                                    {% for team in teams %}
+                                    <option value="{{ team.id }}">{{ team.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="college" class="form-label">
+                                    <i class="fas fa-graduation-cap me-1"></i>Université
+                                </label>
+                                <input type="text" class="form-control" id="college" name="college"
+                                       placeholder="Ex: Duke University">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="height" class="form-label">
+                                    <i class="fas fa-ruler-vertical me-1"></i>Taille *
+                                </label>
+                                <input type="text" class="form-control" id="height" name="height" required
+                                       placeholder="6'8"">
+                                <div class="form-text">Format: pieds'pouces" (ex: 6'8")</div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="weight" class="form-label">
+                                    <i class="fas fa-weight me-1"></i>Poids (lbs) *
+                                </label>
+                                <input type="number" class="form-control" id="weight" name="weight" required
+                                       placeholder="220" min="150" max="350">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="birth_date" class="form-label">
+                                    <i class="fas fa-calendar me-1"></i>Date de naissance
+                                </label>
+                                <input type="date" class="form-control" id="birth_date" name="birth_date">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a href="{{ url_for('players') }}" class="btn btn-secondary me-md-2">
+                                        <i class="fas fa-times me-1"></i>Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Ajouter le joueur
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>
+                        Aide pour l'ajout de joueur
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-info-circle me-2"></i>Informations requises</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Nom complet du joueur</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Position (G, F, ou C)</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Équipe d'affectation</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Taille au format pieds'pouces"</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Poids en livres (lbs)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-lightbulb me-2"></i>Conseils</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-arrow-right text-primary me-2"></i>Utilisez le format standard pour la taille</li>
+                                <li><i class="fas fa-arrow-right text-primary me-2"></i>Le poids doit être entre 150 et 350 lbs</li>
+                                <li><i class="fas fa-arrow-right text-primary me-2"></i>L'université est optionnelle</li>
+                                <li><i class="fas fa-arrow-right text-primary me-2"></i>La date de naissance est optionnelle</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('addPlayerForm');
+    const heightInput = document.getElementById('height');
+    const weightInput = document.getElementById('weight');
+
+    // Validation de la taille
+    heightInput.addEventListener('input', function() {
+        const value = this.value;
+        const heightPattern = /^\d{1,2}'\d{1,2}"$/;
+        
+        if (value && !heightPattern.test(value)) {
+            this.setCustomValidity('Format invalide. Utilisez le format: pieds\'pouces" (ex: 6\'8")');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    // Validation du poids
+    weightInput.addEventListener('input', function() {
+        const value = parseInt(this.value);
+        
+        if (value < 150 || value > 350) {
+            this.setCustomValidity('Le poids doit être entre 150 et 350 lbs');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+
+    // Validation du formulaire
+    form.addEventListener('submit', function(e) {
+        if (!form.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %} 
